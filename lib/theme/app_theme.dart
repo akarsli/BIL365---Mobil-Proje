@@ -40,10 +40,16 @@ class AppTheme {
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
+        // Etiket sürekli alanın üstünde durur; odak değişince yazılar
+        // hareket etmez, sadece çerçeve rengi değişir.
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        hintStyle: const TextStyle(color: AppColors.textSecondary),
         filled: true,
         fillColor: AppColors.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: border,
         enabledBorder: border,
         focusedBorder: border.copyWith(

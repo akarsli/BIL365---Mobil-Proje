@@ -72,6 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 key: const Key('login_password'),
                 controller: _passwordController,
                 label: 'Şifre',
+                hint: 'Şifrenizi girin',
                 prefixIcon: Icons.lock_outline,
                 isPassword: true,
                 textInputAction: TextInputAction.done,
