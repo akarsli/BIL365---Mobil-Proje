@@ -63,7 +63,7 @@ void main() {
 
     // 1) Öğrenci kaydı -> Öğrenci paneli
     await register(t, 'Deneme Öğrenci', studentMail);
-    expect(find.text('Öğrenci Paneli'), findsOneWidget);
+    expect(find.text('Boş Saatler'), findsOneWidget);
     expect(find.text('Merhaba, Deneme Öğrenci'), findsOneWidget);
 
     // 2) Profil bilgileri
@@ -78,7 +78,7 @@ void main() {
     await t.pumpWidget(const OfisSaatiApp());
     await t.pump(const Duration(seconds: 1));
     await settle(t);
-    expect(find.text('Öğrenci Paneli'), findsOneWidget);
+    expect(find.text('Boş Saatler'), findsOneWidget);
 
     // 4) Çıkış
     await logout(t);
@@ -92,12 +92,12 @@ void main() {
     await t.pump(const Duration(seconds: 5));
     await settle(t);
     await login(t, studentMail.toUpperCase(), 'deneme123');
-    expect(find.text('Öğrenci Paneli'), findsOneWidget);
+    expect(find.text('Boş Saatler'), findsOneWidget);
     await logout(t);
 
     // 7) Aynı e-postayla ikinci kayıt reddedilir
     await register(t, 'Başka Biri', studentMail);
-    expect(find.text('Öğrenci Paneli'), findsNothing);
+    expect(find.text('Boş Saatler'), findsNothing);
     await t.pageBack();
     await settle(t);
 

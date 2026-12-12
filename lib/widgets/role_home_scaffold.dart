@@ -24,12 +24,13 @@ class HomeTab {
 class RoleHomeScaffold extends StatefulWidget {
   const RoleHomeScaffold({
     super.key,
-    required this.title,
+    this.title,
     required this.accentColor,
     required this.tabs,
   });
 
-  final String title;
+  /// Üst bar başlığı; null ise başlık gösterilmez.
+  final String? title;
   final Color accentColor;
   final List<HomeTab> tabs;
 
@@ -46,7 +47,7 @@ class _RoleHomeScaffoldState extends State<RoleHomeScaffold> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.title),
+        title: widget.title == null ? null : Text(widget.title!),
         backgroundColor: widget.accentColor,
         actions: [
           IconButton(

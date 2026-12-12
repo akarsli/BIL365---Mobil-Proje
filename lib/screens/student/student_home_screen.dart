@@ -12,7 +12,6 @@ class StudentHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const RoleHomeScaffold(
-      title: 'Öğrenci Paneli',
       accentColor: AppColors.student,
       tabs: [
         HomeTab(
