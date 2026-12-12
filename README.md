@@ -3,6 +3,17 @@
 Öğrencilerin öğretim üyelerinin ofis saatlerinden randevu almasını sağlayan
 Flutter + SQLite mobil uygulaması.
 
+## Demo hesaplar
+
+| Rol | E-posta | Şifre |
+|---|---|---|
+| Öğrenci | `ogrenci@test.com` | `ogr123` |
+| Öğretim Üyesi | `hoca@test.com` | `hoca123` |
+
+> Veritabanı her cihazda ayrı tutulur. Bu hesaplar yalnızca hazırlandıkları
+> simülatörde vardır; yeni bir kurulumda yoktur. Başka bir cihazda
+> **Kayıt Ol** ekranından aynı bilgilerle açabilirsiniz.
+
 ## Çalıştırma
 
 ```bash
