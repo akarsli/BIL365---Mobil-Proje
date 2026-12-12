@@ -19,18 +19,15 @@ class HomeTab {
   final Widget body;
 }
 
-/// Öğrenci ve Akademisyen panellerinin ortak iskeleti: üst bar (profil
-/// düğmesiyle), karşılama kartı ve alt gezinme menüsü.
+/// Öğrenci ve Akademisyen panellerinin ortak iskeleti: üst barda karşılama
+/// ("Merhaba, …" ve rol) ile profil düğmesi, altta gezinme menüsü.
 class RoleHomeScaffold extends StatefulWidget {
   const RoleHomeScaffold({
     super.key,
-    this.title,
     required this.accentColor,
     required this.tabs,
   });
 
-  /// Üst bar başlığı; null ise başlık gösterilmez.
-  final String? title;
   final Color accentColor;
   final List<HomeTab> tabs;
 
@@ -47,8 +44,29 @@ class _RoleHomeScaffoldState extends State<RoleHomeScaffold> {
 
     return Scaffold(
       appBar: AppBar(
-        title: widget.title == null ? null : Text(widget.title!),
         backgroundColor: widget.accentColor,
+        centerTitle: false,
+        titleSpacing: 20,
+        toolbarHeight: 72,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Merhaba, ${user.fullName}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.title.copyWith(color: Colors.white),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              user.role.label,
+              style: AppTextStyles.caption.copyWith(
+                color: Colors.white.withValues(alpha: 0.85),
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             key: const Key('profile_button'),
@@ -60,32 +78,7 @@ class _RoleHomeScaffoldState extends State<RoleHomeScaffold> {
           ),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            color: widget.accentColor,
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Merhaba, ${user.fullName}',
-                  style: AppTextStyles.title.copyWith(color: Colors.white),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  user.role.label,
-                  style: AppTextStyles.caption.copyWith(
-                    color: Colors.white.withValues(alpha: 0.85),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(child: widget.tabs[_index].body),
-        ],
-      ),
+      body: widget.tabs[_index].body,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         indicatorColor: widget.accentColor.withValues(alpha: 0.15),

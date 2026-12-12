@@ -103,10 +103,10 @@ void main() {
 
     // 8) Öğretim üyesi kaydı -> Akademisyen paneli, sonra tekrar giriş
     await register(t, 'Deneme Hoca', academicMail, academic: true);
-    expect(find.text('Akademisyen Paneli'), findsOneWidget);
+    expect(find.text('Talepler'), findsOneWidget);
     await logout(t);
     await login(t, academicMail, 'deneme123');
-    expect(find.text('Akademisyen Paneli'), findsOneWidget);
+    expect(find.text('Talepler'), findsOneWidget);
     await logout(t);
   });
 }

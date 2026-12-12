@@ -48,7 +48,7 @@ void main() {
     await tapAndWait(tester, find.byKey(const Key('register_button')));
 
     // Role göre otomatik yönlendirme
-    expect(find.text('Akademisyen Paneli'), findsOneWidget);
+    expect(find.text('Talepler'), findsOneWidget);
     expect(find.text('Merhaba, Ayşe Hoca'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5)); // SnackBar kapansın
     await tester.pumpAndSettle();
@@ -69,7 +69,7 @@ void main() {
     // Doğru şifre
     await tester.enterText(find.byKey(const Key('login_password')), 'sifre123');
     await tapAndWait(tester, find.byKey(const Key('login_button')));
-    expect(find.text('Akademisyen Paneli'), findsOneWidget);
+    expect(find.text('Talepler'), findsOneWidget);
   });
 
   testWidgets('kayıt formu doğrulaması', (tester) async {
