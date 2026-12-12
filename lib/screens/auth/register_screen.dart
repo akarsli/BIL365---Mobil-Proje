@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../models/user.dart';
 import '../../services/auth_provider.dart';
+import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../utils/snackbar.dart';
 import '../../utils/validators.dart';
@@ -10,7 +10,6 @@ import '../../widgets/app_logo.dart';
 import '../../widgets/auth_form_layout.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/primary_button.dart';
-import '../../widgets/role_selector.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -26,7 +25,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _departmentController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
-  UserRole _role = UserRole.student;
 
   @override
   void dispose() {
@@ -46,7 +44,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       fullName: _nameController.text,
       email: _emailController.text,
       password: _passwordController.text,
-      role: _role,
       department: _departmentController.text,
     );
     if (!mounted) return;
@@ -71,13 +68,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const AppLogo(subtitle: 'Yeni hesap oluşturun'),
-              const SizedBox(height: 24),
-              const Text('Hesap türü', style: AppTextStyles.subtitle),
-              const SizedBox(height: 8),
-              RoleSelector(
-                selected: _role,
-                onChanged: (r) => setState(() => _role = r),
+              const AppLogo(subtitle: 'Öğrenci hesabı oluşturun'),
+              const SizedBox(height: 16),
+              const _InfoNote(
+                'Öğretim üyesi hesapları yönetici tarafından oluşturulur.',
               ),
               const SizedBox(height: 20),
               AppTextField(
@@ -133,7 +127,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 8),
               PrimaryButton(
                 key: const Key('register_button'),
-                label: '${_role.label} olarak kayıt ol',
+                label: 'Kayıt Ol',
                 icon: Icons.person_add_alt_1,
                 isLoading: isBusy,
                 onPressed: _submit,
@@ -141,6 +135,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _InfoNote extends StatelessWidget {
+  const _InfoNote(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.info.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline, size: 20, color: AppColors.info),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: AppTextStyles.caption)),
+        ],
       ),
     );
   }

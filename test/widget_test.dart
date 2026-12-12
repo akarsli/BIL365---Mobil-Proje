@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ofis_saati/main.dart';
 import 'package:ofis_saati/services/auth_provider.dart';
-import 'package:ofis_saati/services/auth_service.dart';
 import 'package:ofis_saati/services/database_service.dart';
-import 'package:ofis_saati/services/password_hasher.dart';
 
 import 'test_helpers.dart';
 
@@ -14,68 +12,109 @@ void main() {
   setUp(() => db = createTestDatabase());
   tearDown(() => db.close());
 
-  Future<void> pumpApp(WidgetTester tester) async {
-    await tester.pumpWidget(OfisSaatiApp(
-      authProvider: AuthProvider(
-        authService: AuthService(
-            database: db, hasher: const PasswordHasher(iterations: 10)),
-      ),
+  Future<void> wait(WidgetTester t) async {
+    await t.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
+    await t.pumpAndSettle();
+  }
+
+  Future<void> pumpApp(WidgetTester t) async {
+    await t.pumpWidget(OfisSaatiApp(
+      authProvider: AuthProvider(authService: createTestAuth(db)),
     ));
-    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
-    await tester.pumpAndSettle();
+    await wait(t);
   }
 
-  Future<void> tapAndWait(WidgetTester tester, Finder f) async {
-    await tester.ensureVisible(f);
-    await tester.tap(f);
-    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
-    await tester.pumpAndSettle();
+  Future<void> tap(WidgetTester t, Finder f) async {
+    await t.ensureVisible(f);
+    await t.pumpAndSettle();
+    await t.tap(f);
+    await wait(t);
   }
 
-  testWidgets('kayıt → akademisyen paneli → profil → çıkış → giriş',
-      (tester) async {
-    await pumpApp(tester);
-    expect(find.text('Giriş Yap'), findsOneWidget);
+  Future<void> dismissSnackBar(WidgetTester t) async {
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+  }
 
-    // Kayıt ekranı, rol seçimi: Öğretim Üyesi
-    await tapAndWait(tester, find.text('Kayıt Ol'));
-    await tester.tap(find.text('Öğretim Üyesi'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('register_name')).last, 'Ayşe Hoca');
-    await tester.enterText(find.byKey(const Key('register_email')).last, 'hoca@uni.edu.tr');
-    await tester.enterText(find.byKey(const Key('register_password')).last, 'sifre123');
-    await tester.enterText(find.byKey(const Key('register_confirm')).last, 'sifre123');
-    await tapAndWait(tester, find.byKey(const Key('register_button')));
+  Future<void> login(WidgetTester t, String mail, String pass) async {
+    await t.enterText(find.byKey(const Key('login_email')), mail);
+    await t.enterText(find.byKey(const Key('login_password')), pass);
+    await tap(t, find.byKey(const Key('login_button')));
+  }
 
-    // Role göre otomatik yönlendirme
-    expect(find.text('Talepler'), findsOneWidget);
-    expect(find.text('Merhaba, Ayşe Hoca'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 5)); // SnackBar kapansın
-    await tester.pumpAndSettle();
+  Future<void> logout(WidgetTester t) async {
+    await tap(t, find.byKey(const Key('profile_button')));
+    await tap(t, find.byKey(const Key('logout_button')));
+    await tap(t, find.byKey(const Key('confirm_logout')));
+  }
 
-    // Profil ve çıkış
-    await tapAndWait(tester, find.byKey(const Key('profile_button')));
-    expect(find.text('hoca@uni.edu.tr'), findsOneWidget);
-    await tapAndWait(tester, find.byKey(const Key('logout_button')));
-    await tapAndWait(tester, find.byKey(const Key('confirm_logout')));
-    expect(find.byKey(const Key('login_button')), findsOneWidget);
+  testWidgets('öğrenci kaydı → panel → profil → çıkış → giriş', (t) async {
+    await pumpApp(t);
+    await tap(t, find.text('Kayıt Ol'));
 
-    // Yanlış şifre
-    await tester.enterText(find.byKey(const Key('login_email')), 'hoca@uni.edu.tr');
-    await tester.enterText(find.byKey(const Key('login_password')), 'yanlis1');
-    await tapAndWait(tester, find.byKey(const Key('login_button')));
+    // Kayıt ekranında rol seçimi yok.
+    expect(find.text('Öğretim Üyesi'), findsNothing);
+    expect(find.textContaining('yönetici tarafından'), findsOneWidget);
+
+    await t.enterText(find.byKey(const Key('register_name')), 'Ali Öğrenci');
+    await t.enterText(find.byKey(const Key('register_email')), 'ali@uni.edu.tr');
+    await t.enterText(find.byKey(const Key('register_password')), 'sifre123');
+    await t.enterText(find.byKey(const Key('register_confirm')), 'sifre123');
+    await tap(t, find.byKey(const Key('register_button')));
+
+    expect(find.text('Boş Saatler'), findsOneWidget);
+    expect(find.text('Merhaba, Ali Öğrenci'), findsOneWidget);
+    await dismissSnackBar(t);
+
+    await tap(t, find.byKey(const Key('profile_button')));
+    expect(find.text('ali@uni.edu.tr'), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await logout(t);
+
+    await login(t, 'ali@uni.edu.tr', 'yanlis1');
     expect(find.text('E-posta veya şifre hatalı.'), findsOneWidget);
-
-    // Doğru şifre
-    await tester.enterText(find.byKey(const Key('login_password')), 'sifre123');
-    await tapAndWait(tester, find.byKey(const Key('login_button')));
-    expect(find.text('Talepler'), findsOneWidget);
+    await login(t, 'ali@uni.edu.tr', 'sifre123');
+    expect(find.text('Boş Saatler'), findsOneWidget);
   });
 
-  testWidgets('kayıt formu doğrulaması', (tester) async {
-    await pumpApp(tester);
-    await tapAndWait(tester, find.text('Kayıt Ol'));
-    await tapAndWait(tester, find.byKey(const Key('register_button')));
+  testWidgets('yönetici öğretim üyesi ekler, öğretim üyesi giriş yapar',
+      (t) async {
+    await pumpApp(t);
+    await login(t, DatabaseService.adminEmail,
+        DatabaseService.adminDefaultPassword);
+    expect(find.text('Merhaba, ${DatabaseService.adminName}'), findsOneWidget);
+    expect(find.textContaining('Henüz öğretim üyesi eklenmedi'), findsOneWidget);
+
+    await tap(t, find.text('Yeni Ekle'));
+    await t.enterText(find.byKey(const Key('academic_name')), 'Ayşe Hoca');
+    await t.enterText(find.byKey(const Key('academic_email')), 'ayse@uni.edu.tr');
+    await t.enterText(find.byKey(const Key('academic_password')), 'hoca1234');
+    await tap(t, find.byKey(const Key('add_academic_button')));
+    expect(find.text('Ayşe Hoca öğretim üyesi olarak eklendi.'), findsOneWidget);
+    await dismissSnackBar(t);
+
+    // Aynı e-posta ikinci kez eklenemez.
+    await t.enterText(find.byKey(const Key('academic_name')), 'Ayşe Hoca');
+    await t.enterText(find.byKey(const Key('academic_email')), 'ayse@uni.edu.tr');
+    await t.enterText(find.byKey(const Key('academic_password')), 'hoca1234');
+    await tap(t, find.byKey(const Key('add_academic_button')));
+    expect(find.text('Bu e-posta adresiyle zaten bir hesap var.'), findsOneWidget);
+    await dismissSnackBar(t);
+
+    await tap(t, find.text('Öğretim Üyeleri'));
+    expect(find.text('Ayşe Hoca'), findsOneWidget);
+    await logout(t);
+
+    await login(t, 'ayse@uni.edu.tr', 'hoca1234');
+    expect(find.text('Talepler'), findsOneWidget);
+    expect(find.text('Merhaba, Ayşe Hoca'), findsOneWidget);
+  });
+
+  testWidgets('kayıt formu doğrulaması', (t) async {
+    await pumpApp(t);
+    await tap(t, find.text('Kayıt Ol'));
+    await tap(t, find.byKey(const Key('register_button')));
     expect(find.text('Ad soyad boş bırakılamaz'), findsOneWidget);
     expect(find.text('E-posta boş bırakılamaz'), findsOneWidget);
   });

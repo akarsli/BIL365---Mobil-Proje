@@ -10,7 +10,7 @@ enum AuthStatus { unknown, authenticated, unauthenticated }
 /// Ekranlar `context.watch<AuthProvider>().currentUser` ile kullanıcıya erişir.
 class AuthProvider extends ChangeNotifier {
   AuthProvider({AuthService? authService})
-      : _auth = authService ?? AuthService();
+    : _auth = authService ?? AuthService();
 
   final AuthService _auth;
 
@@ -39,20 +39,20 @@ class AuthProvider extends ChangeNotifier {
   Future<String?> login(String email, String password) =>
       _run(() => _auth.login(email: email, password: password));
 
+  /// Herkese açık kayıt: yalnızca öğrenci hesabı oluşturur.
   Future<String?> register({
     required String fullName,
     required String email,
     required String password,
-    required UserRole role,
     String? department,
-  }) =>
-      _run(() => _auth.register(
-            fullName: fullName,
-            email: email,
-            password: password,
-            role: role,
-            department: department,
-          ));
+  }) => _run(
+    () => _auth.register(
+      fullName: fullName,
+      email: email,
+      password: password,
+      department: department,
+    ),
+  );
 
   Future<void> logout() async {
     await _auth.logout();
