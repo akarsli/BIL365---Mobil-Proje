@@ -32,15 +32,11 @@ class Authorization {
   static User requireStudent(User? user, {String? action}) =>
       requireRole(user, UserRole.student, action: action);
 
-  static User requireAdmin(User? user, {String? action}) =>
-      requireRole(user, UserRole.admin, action: action);
-
   /// Kaydın sahibi oturumdaki kullanıcı olmalı.
   static void requireOwner(User user, int ownerId) {
     if (user.id != ownerId) {
       throw const AuthorizationException(
-        'Bu kayıt üzerinde işlem yapma yetkiniz yok.',
-      );
+          'Bu kayıt üzerinde işlem yapma yetkiniz yok.');
     }
   }
 }

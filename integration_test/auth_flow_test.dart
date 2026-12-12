@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:ofis_saati/main.dart';
-import 'package:ofis_saati/services/database_service.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -25,10 +24,10 @@ void main() {
     await settle(t);
   }
 
-  Future<void> register(WidgetTester t, String name, String mail) async {
+  Future<void> register(WidgetTester t, String name, String mail,
+      {bool academic = false}) async {
     await tap(t, find.text('Kayıt Ol'));
-    // Kayıt ekranında rol seçimi yok: yalnızca öğrenci hesabı açılır.
-    expect(find.text('Öğretim Üyesi'), findsNothing);
+    if (academic) await tap(t, find.text('Öğretim Üyesi'));
     await t.enterText(find.byKey(const Key('register_name')), name);
     await t.enterText(find.byKey(const Key('register_email')), mail);
     await t.enterText(find.byKey(const Key('register_department')), 'Bilgisayar Müh.');
@@ -102,23 +101,10 @@ void main() {
     await t.pageBack();
     await settle(t);
 
-    // 8) Yönetici girişi -> öğretim üyesi ekler
-    await login(t, DatabaseService.adminEmail,
-        DatabaseService.adminDefaultPassword);
-    expect(find.text('Yeni Ekle'), findsOneWidget);
-    await tap(t, find.text('Yeni Ekle'));
-    await t.enterText(find.byKey(const Key('academic_name')), 'Deneme Hoca');
-    await t.enterText(find.byKey(const Key('academic_email')), academicMail);
-    await t.enterText(find.byKey(const Key('academic_password')), 'deneme123');
-    await tap(t, find.byKey(const Key('add_academic_button')));
-    expect(find.text('Deneme Hoca öğretim üyesi olarak eklendi.'), findsOneWidget);
-    await t.pump(const Duration(seconds: 5));
-    await settle(t);
-    await tap(t, find.text('Öğretim Üyeleri'));
-    expect(find.text('Deneme Hoca'), findsWidgets);
+    // 8) Öğretim üyesi kaydı -> Akademisyen paneli, sonra tekrar giriş
+    await register(t, 'Deneme Hoca', academicMail, academic: true);
+    expect(find.text('Talepler'), findsOneWidget);
     await logout(t);
-
-    // 9) Eklenen öğretim üyesi giriş yapar -> Akademisyen paneli
     await login(t, academicMail, 'deneme123');
     expect(find.text('Talepler'), findsOneWidget);
     await logout(t);

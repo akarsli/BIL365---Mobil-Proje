@@ -44,7 +44,7 @@ class ProfileScreen extends StatelessWidget {
     final user = context.watch<AuthProvider>().currentUser;
     if (user == null) return const SizedBox.shrink();
 
-    final accent = AppColors.forRole(user.role);
+    final accent = user.isAcademic ? AppColors.academic : AppColors.student;
     final initials = user.fullName
         .split(RegExp(r'\s+'))
         .where((p) => p.isNotEmpty)
@@ -74,11 +74,9 @@ class ProfileScreen extends StatelessWidget {
           Center(
             child: Chip(
               avatar: Icon(
-                switch (user.role) {
-                  UserRole.student => Icons.school_outlined,
-                  UserRole.academic => Icons.person_outline,
-                  UserRole.admin => Icons.admin_panel_settings_outlined,
-                },
+                user.role == UserRole.academic
+                    ? Icons.person_outline
+                    : Icons.school_outlined,
                 size: 18,
                 color: accent,
               ),

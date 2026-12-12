@@ -1,8 +1,7 @@
 /// Kullanıcı rolleri. Veritabanında [dbValue] olarak saklanır.
 enum UserRole {
   student('student', 'Öğrenci'),
-  academic('academic', 'Öğretim Üyesi'),
-  admin('admin', 'Yönetici');
+  academic('academic', 'Öğretim Üyesi');
 
   const UserRole(this.dbValue, this.label);
 
@@ -36,32 +35,31 @@ class User {
 
   bool get isStudent => role == UserRole.student;
   bool get isAcademic => role == UserRole.academic;
-  bool get isAdmin => role == UserRole.admin;
 
   factory User.fromMap(Map<String, Object?> map) => User(
-    id: map['id'] as int?,
-    fullName: map['full_name'] as String,
-    email: map['email'] as String,
-    role: UserRole.fromDb(map['role'] as String),
-    department: map['department'] as String?,
-    createdAt: DateTime.parse(map['created_at'] as String),
-  );
+        id: map['id'] as int?,
+        fullName: map['full_name'] as String,
+        email: map['email'] as String,
+        role: UserRole.fromDb(map['role'] as String),
+        department: map['department'] as String?,
+        createdAt: DateTime.parse(map['created_at'] as String),
+      );
 
   Map<String, Object?> toMap() => {
-    if (id != null) 'id': id,
-    'full_name': fullName,
-    'email': email,
-    'role': role.dbValue,
-    'department': department,
-    'created_at': createdAt.toIso8601String(),
-  };
+        if (id != null) 'id': id,
+        'full_name': fullName,
+        'email': email,
+        'role': role.dbValue,
+        'department': department,
+        'created_at': createdAt.toIso8601String(),
+      };
 
   User copyWith({int? id, String? fullName, String? department}) => User(
-    id: id ?? this.id,
-    fullName: fullName ?? this.fullName,
-    email: email,
-    role: role,
-    department: department ?? this.department,
-    createdAt: createdAt,
-  );
+        id: id ?? this.id,
+        fullName: fullName ?? this.fullName,
+        email: email,
+        role: role,
+        department: department ?? this.department,
+        createdAt: createdAt,
+      );
 }

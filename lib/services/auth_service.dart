@@ -1,7 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../models/user.dart';
-import 'authorization.dart';
 import 'database_service.dart';
 import 'exceptions.dart';
 import 'password_hasher.dart';
@@ -13,53 +12,15 @@ class AuthService {
     DatabaseService? database,
     SessionStore? sessionStore,
     PasswordHasher? hasher,
-  }) : _database = database ?? DatabaseService.instance,
-       _session = sessionStore ?? SessionStore(),
-       _hasher = hasher ?? const PasswordHasher();
+  })  : _database = database ?? DatabaseService.instance,
+        _session = sessionStore ?? SessionStore(),
+        _hasher = hasher ?? const PasswordHasher();
 
   final DatabaseService _database;
   final SessionStore _session;
   final PasswordHasher _hasher;
 
-  /// Herkese açık kayıt. Rol seçilemez: yalnızca öğrenci hesabı açılır ve
-  /// oturum hemen başlatılır.
   Future<User> register({
-    required String fullName,
-    required String email,
-    required String password,
-    String? department,
-  }) async {
-    final user = await _createUser(
-      fullName: fullName,
-      email: email,
-      password: password,
-      role: UserRole.student,
-      department: department,
-    );
-    await _session.saveUserId(user.id!);
-    return user;
-  }
-
-  /// Öğretim üyesi hesabı oluşturur. Yalnızca yönetici yapabilir; yöneticinin
-  /// oturumu değişmez.
-  Future<User> createAcademic({
-    required User? currentUser,
-    required String fullName,
-    required String email,
-    required String password,
-    String? department,
-  }) async {
-    Authorization.requireAdmin(currentUser, action: 'Öğretim üyesi eklemeyi');
-    return _createUser(
-      fullName: fullName,
-      email: email,
-      password: password,
-      role: UserRole.academic,
-      department: department,
-    );
-  }
-
-  Future<User> _createUser({
     required String fullName,
     required String email,
     required String password,
@@ -84,9 +45,8 @@ class AuthService {
       fullName: name,
       email: mail,
       role: role,
-      department: (department?.trim().isEmpty ?? true)
-          ? null
-          : department!.trim(),
+      department:
+          (department?.trim().isEmpty ?? true) ? null : department!.trim(),
       createdAt: DateTime.now(),
     );
 
@@ -96,7 +56,9 @@ class AuthService {
         'password_hash': _hasher.hash(password, salt),
         'salt': salt,
       });
-      return user.copyWith(id: id);
+      final created = user.copyWith(id: id);
+      await _session.saveUserId(id);
+      return created;
     } on DatabaseException catch (e) {
       if (e.isUniqueConstraintError()) {
         throw const AuthException('Bu e-posta adresiyle zaten bir hesap var.');
@@ -144,12 +106,8 @@ class AuthService {
 
   Future<User?> getUserById(int id) async {
     final db = await _database.database;
-    final rows = await db.query(
-      'users',
-      where: 'id = ?',
-      whereArgs: [id],
-      limit: 1,
-    );
+    final rows =
+        await db.query('users', where: 'id = ?', whereArgs: [id], limit: 1);
     return rows.isEmpty ? null : User.fromMap(rows.first);
   }
 

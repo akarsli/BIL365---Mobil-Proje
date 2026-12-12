@@ -3,22 +3,6 @@
 Öğrencilerin öğretim üyelerinin ofis saatlerinden randevu almasını sağlayan
 Flutter + SQLite mobil uygulaması.
 
-## Roller
-
-| Rol | Hesap nasıl açılır | Yapabildikleri |
-|---|---|---|
-| Öğrenci | Uygulamadaki **Kayıt Ol** ekranından | Boş dilimleri görür, randevu alır/iptal eder |
-| Öğretim Üyesi | **Yalnızca yönetici** açabilir | Zaman dilimi ekler/siler, randevuları onaylar/reddeder |
-| Yönetici | Veritabanı oluşturulurken otomatik açılır (tek hesap) | Öğretim üyelerini listeler ve yeni öğretim üyesi ekler |
-
-Varsayılan yönetici hesabı:
-
-- E-posta: `admin@ofissaati.com`
-- Şifre: `Admin123`
-
-> Bu bilgiler repoda açıkça yazılı. Uygulama gerçek kullanıma açılacaksa
-> varsayılan şifre değiştirilmelidir (`DatabaseService.adminDefaultPassword`).
-
 ## Çalıştırma
 
 ```bash
@@ -67,7 +51,6 @@ lib/
 │   ├── auth/                 Giriş ve Kayıt ekranları
 │   ├── student/              Öğrenci paneli
 │   ├── academic/             Akademisyen paneli
-│   ├── admin/                Yönetici paneli (öğretim üyesi ekleme)
 │   └── common/               Profil, açılış ekranı
 ├── widgets/                  Ortak bileşenler (buton, input, yükleme…)
 ├── theme/                    Renkler, yazı tipleri, tema
@@ -99,8 +82,6 @@ try {
 
 | Servis metodu | Rol |
 |---|---|
-| `AuthService.register` | Herkes (yalnızca öğrenci hesabı açar) |
-| `AuthService.createAcademic` | Yönetici |
 | `TimeSlotService.createSlot / deleteSlot / getMySlots` | Öğretim Üyesi |
 | `TimeSlotService.getAvailableSlots` | Giriş yapmış herkes |
 | `AppointmentService.book / cancel / getMyAppointments` | Öğrenci |
@@ -115,13 +96,9 @@ değiştirilmelidir.
 
 - Şifreler tuzlu ve çok turlu SHA-256 ile özetlenir, düz metin saklanmaz.
 - Rol kontrolü iki katmanda yapılır:
-  - Servis katmanı (`Authorization`): öğretim üyesi hesabını yalnızca
-    yönetici açabilir, öğrenci dilim oluşturamaz, akademisyen randevu
-    alamaz, kullanıcı başkasının kaydını değiştiremez.
+  - Servis katmanı (`Authorization`): öğrenci dilim oluşturamaz,
+    akademisyen randevu alamaz, kullanıcı başkasının kaydını değiştiremez.
   - Veritabanı tetikleyicileri: servis atlanırsa bile öğrenci adına dilim
-    veya akademisyen adına randevu eklenemez, ikinci bir yönetici
-    oluşturulamaz, rol sonradan değiştirilemez.
-- Veritabanı sürümlüdür (`DatabaseService.dbVersion`). Sürüm 1'den 2'ye
-  geçişte mevcut kullanıcılar, zaman dilimleri ve randevular korunur.
+    veya akademisyen adına randevu eklenemez; rol sonradan değiştirilemez.
 - Tekil kısmi indeks, aynı dilime ikinci bir aktif randevu alınmasını engeller.
 - Tüm sorgular parametreli (SQL injection'a karşı).

@@ -1,41 +1,30 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
-import 'password_hasher.dart';
-
 /// SQLite bağlantısını yöneten tekil (singleton) servis.
 ///
 /// Tablolar, yabancı anahtarlar, CHECK kısıtları ve tetikleyiciler (trigger)
 /// burada tanımlanır. Rol bazlı güvenlik kurallarının bir kısmı veritabanı
 /// seviyesinde de uygulanır; servis katmanı atlanırsa bile ihlal engellenir.
 class DatabaseService {
-  DatabaseService({
-    DatabaseFactory? factory,
-    String? databasePath,
-    PasswordHasher? hasher,
-  }) : _factory = factory ?? databaseFactory,
-       _path = databasePath,
-       _hasher = hasher ?? const PasswordHasher();
+  DatabaseService({DatabaseFactory? factory, String? databasePath})
+      : _factory = factory ?? databaseFactory,
+        _path = databasePath;
 
   /// Uygulama genelinde kullanılan örnek.
   static DatabaseService instance = DatabaseService();
 
   static const String dbName = 'ofis_saati.db';
-
   /// Sürüm geçmişi:
   /// 1: users, time_slots, appointments
-  /// 2: 'admin' rolü, tek yönetici kuralı, varsayılan yönetici hesabı
-  static const int dbVersion = 2;
-
-  /// Veritabanı ilk oluşturulurken açılan yönetici hesabı.
-  /// İlk girişten sonra şifrenin değiştirilmesi önerilir.
-  static const String adminEmail = 'admin@ofissaati.com';
-  static const String adminDefaultPassword = 'Admin123';
-  static const String adminName = 'Sistem Yöneticisi';
+  /// 2: (geri alındı) 'admin' rolü ve varsayılan yönetici hesabı
+  /// 3: sürüm 1 ile aynı şema. Sürüm 2'yi çalıştırmış veritabanlarından
+  ///    yönetici kaydı silinir ve rol kısıtı yeniden öğrenci/öğretim üyesi
+  ///    olur. Sürüm 1'den gelen veritabanlarında değişiklik yapılmaz.
+  static const int dbVersion = 3;
 
   final DatabaseFactory _factory;
   final String? _path;
-  final PasswordHasher _hasher;
   Database? _db;
 
   Future<Database> get database async => _db ??= await _open();
@@ -87,11 +76,9 @@ class DatabaseService {
     ''');
 
     batch.execute(
-      'CREATE INDEX idx_slots_academic ON time_slots(academic_id, start_time)',
-    );
+        'CREATE INDEX idx_slots_academic ON time_slots(academic_id, start_time)');
     batch.execute(
-      'CREATE INDEX idx_appointments_student ON appointments(student_id)',
-    );
+        'CREATE INDEX idx_appointments_student ON appointments(student_id)');
 
     // Aynı zaman dilimine ikinci kişi randevu alamaz: aktif (bekleyen veya
     // onaylı) randevu her dilim için en fazla bir tane olabilir.
@@ -102,15 +89,16 @@ class DatabaseService {
 
     _createTriggers(batch);
     await batch.commit(noResult: true);
-    await _seedAdmin(db);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    if (oldVersion < 2) {
-      // SQLite CHECK kısıtını değiştiremediği için users tablosu yeni
-      // kısıtla yeniden kurulur; tüm kayıtlar ve id'ler korunur.
+    if (oldVersion == 2) {
+      // Sürüm 2'deki yönetici rolü kaldırıldı. SQLite CHECK kısıtını
+      // değiştiremediği için users tablosu eski kısıtla yeniden kurulur;
+      // öğrenci ve öğretim üyesi kayıtları id'leriyle korunur, yönetici
+      // kaydı aktarılmaz.
       final batch = db.batch();
-      for (final trigger in _triggerNames) {
+      for (final trigger in [..._triggerNames, 'trg_single_admin']) {
         batch.execute('DROP TRIGGER IF EXISTS $trigger');
       }
       _createUsersTable(batch, 'users_new');
@@ -118,13 +106,12 @@ class DatabaseService {
         INSERT INTO users_new
           (id, full_name, email, password_hash, salt, role, department, created_at)
         SELECT id, full_name, email, password_hash, salt, role, department, created_at
-        FROM users
+        FROM users WHERE role IN ('student', 'academic')
       ''');
       batch.execute('DROP TABLE users');
       batch.execute('ALTER TABLE users_new RENAME TO users');
       _createTriggers(batch);
       await batch.commit(noResult: true);
-      await _seedAdmin(db);
     }
   }
 
@@ -136,8 +123,7 @@ class DatabaseService {
         email         TEXT    NOT NULL UNIQUE COLLATE NOCASE,
         password_hash TEXT    NOT NULL,
         salt          TEXT    NOT NULL,
-        role          TEXT    NOT NULL
-                      CHECK (role IN ('student', 'academic', 'admin')),
+        role          TEXT    NOT NULL CHECK (role IN ('student', 'academic')),
         department    TEXT,
         created_at    TEXT    NOT NULL
       )
@@ -148,7 +134,6 @@ class DatabaseService {
     'trg_slot_owner_must_be_academic',
     'trg_appointment_owner_must_be_student',
     'trg_user_role_immutable',
-    'trg_single_admin',
   ];
 
   void _createTriggers(Batch batch) {
@@ -181,35 +166,6 @@ class DatabaseService {
         SELECT RAISE(ABORT, 'ROLE_VIOLATION: role cannot be changed');
       END
     ''');
-
-    // Sistemde yalnızca bir yönetici olabilir.
-    batch.execute('''
-      CREATE TRIGGER trg_single_admin
-      BEFORE INSERT ON users
-      WHEN NEW.role = 'admin'
-        AND EXISTS (SELECT 1 FROM users WHERE role = 'admin')
-      BEGIN
-        SELECT RAISE(ABORT, 'ROLE_VIOLATION: only one admin is allowed');
-      END
-    ''');
-  }
-
-  /// Yönetici hesabı yoksa varsayılan bilgilerle oluşturur.
-  Future<void> _seedAdmin(DatabaseExecutor db) async {
-    final existing = await db.rawQuery(
-      "SELECT 1 FROM users WHERE role = 'admin' LIMIT 1",
-    );
-    if (existing.isNotEmpty) return;
-    final salt = _hasher.generateSalt();
-    await db.insert('users', {
-      'full_name': adminName,
-      'email': adminEmail,
-      'password_hash': _hasher.hash(adminDefaultPassword, salt),
-      'salt': salt,
-      'role': 'admin',
-      'department': null,
-      'created_at': DateTime.now().toIso8601String(),
-    }, conflictAlgorithm: ConflictAlgorithm.ignore);
   }
 
   Future<void> close() async {
