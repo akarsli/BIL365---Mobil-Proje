@@ -11,6 +11,21 @@ flutter run
 flutter test
 ```
 
+### Simülatör / cihaz testi
+
+`integration_test/auth_flow_test.dart`, uygulamayı gerçek bir simülatörde ya da
+cihazda gerçek SQLite ve oturum kaydıyla çalıştırır; kayıt, giriş, çıkış,
+oturumun korunması, yanlış şifre, aynı e-postayla ikinci kayıt ve rol bazlı
+yönlendirmeyi uçtan uca dener.
+
+```bash
+flutter devices                                   # cihaz kimliğini bul
+flutter test integration_test -d <cihaz-kimliği>
+```
+
+> Test her çalıştığında cihazdaki veritabanına benzersiz e-postalı iki deneme
+> hesabı ekler (`ogrenci…@uni.edu.tr`, `hoca…@uni.edu.tr`, şifre `deneme123`).
+
 > Not: Proje klasörünün yolunda Türkçe karakter (Ü, ö…) varsa `flutter analyze`
 > çökebiliyor (Dart analiz sunucusunun bir hatası). Uygulamayı çalıştırmayı
 > etkilemez; analiz için projeyi ASCII bir yola kopyalayabilirsiniz.
