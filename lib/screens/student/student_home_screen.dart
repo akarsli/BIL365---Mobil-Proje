@@ -2,10 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 import '../../widgets/role_home_scaffold.dart';
+import 'academic_list_tab.dart';
+import 'my_appointments_tab.dart';
 
-/// Öğrenci paneli. Sekmelerin içerikleri ilgili ekip üyeleri tarafından
-/// doldurulacak (TimeSlotService.getAvailableSlots, AppointmentService.book,
-/// AppointmentService.getMyAppointments, AppointmentService.cancel).
+/// Öğrenci paneli.
+///
+/// - Boş Saatler: öğretim üyeleri → seçilen hocanın boş dilimleri →
+///   konu yazarak randevu talebi (Özellik 3 ve 4)
+/// - Randevularım: durumlarıyla tüm randevular ve iptal (Özellik 6)
+///
+/// Sekme değiştirildiğinde içerik yeniden oluşturulur, böylece yeni alınan
+/// randevu "Randevularım"da hemen görünür.
 class StudentHomeScreen extends StatelessWidget {
   const StudentHomeScreen({super.key});
 
@@ -17,18 +24,12 @@ class StudentHomeScreen extends StatelessWidget {
         HomeTab(
           label: 'Boş Saatler',
           icon: Icons.event_available_outlined,
-          body: PlaceholderTab(
-            title: 'Boş Zaman Dilimleri',
-            icon: Icons.event_available_outlined,
-          ),
+          body: AcademicListTab(),
         ),
         HomeTab(
           label: 'Randevularım',
           icon: Icons.bookmark_border,
-          body: PlaceholderTab(
-            title: 'Randevularım',
-            icon: Icons.bookmark_border,
-          ),
+          body: MyAppointmentsTab(),
         ),
       ],
     );
