@@ -68,6 +68,19 @@ class TimeSlotService {
       throw const ValidationException('Zaman dilimi bulunamadı.');
     }
     Authorization.requireOwner(user, rows.first['academic_id'] as int);
+
+    // Bekleyen veya onaylı randevusu olan dilim silinemez; aksi halde
+    // ON DELETE CASCADE öğrencinin randevusunu da sessizce silerdi.
+    final booked = await db.rawQuery(
+      'SELECT 1 FROM appointments WHERE slot_id = ? '
+      'AND status IN $_activeStatuses LIMIT 1',
+      [slotId],
+    );
+    if (booked.isNotEmpty) {
+      throw const ValidationException(
+          'Randevu alınmış bir zaman dilimi silinemez.');
+    }
+
     await db.delete('time_slots', where: 'id = ?', whereArgs: [slotId]);
   }
 

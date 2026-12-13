@@ -155,4 +155,40 @@ void main() {
           throwsA(isA<ValidationException>()));
     });
   });
+
+  group('Zaman dilimi silme', () {
+    test('boş dilim silinebilir', () async {
+      final a = await academic();
+      final slot = await slots.createSlot(currentUser: a, start: start, end: end);
+
+      await slots.deleteSlot(currentUser: a, slotId: slot.id!);
+
+      expect(await slots.getMySlots(a), isEmpty);
+    });
+
+    test('randevu alınmış dilim silinemez, öğrencinin randevusu korunur',
+        () async {
+      final a = await academic();
+      final s = await student();
+      final slot = await slots.createSlot(currentUser: a, start: start, end: end);
+      await appointments.book(currentUser: s, slotId: slot.id!, topic: 'Ödev');
+
+      expect(slots.deleteSlot(currentUser: a, slotId: slot.id!),
+          throwsA(isA<ValidationException>()));
+      expect(await appointments.getMyAppointments(s), hasLength(1));
+    });
+
+    test('reddedilen randevudan sonra dilim tekrar silinebilir', () async {
+      final a = await academic();
+      final s = await student();
+      final slot = await slots.createSlot(currentUser: a, start: start, end: end);
+      final appt = await appointments.book(
+          currentUser: s, slotId: slot.id!, topic: 'Ödev');
+      await appointments.reject(currentUser: a, appointmentId: appt.id!);
+
+      await slots.deleteSlot(currentUser: a, slotId: slot.id!);
+
+      expect(await slots.getMySlots(a), isEmpty);
+    });
+  });
 }
