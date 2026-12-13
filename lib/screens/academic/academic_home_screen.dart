@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 import '../../widgets/role_home_scaffold.dart';
+import 'pending_requests_tab.dart';
 import 'time_slots_tab.dart';
 
 /// Akademisyen paneli. Sekmelerin içerikleri ilgili ekip üyeleri tarafından
@@ -27,10 +28,7 @@ class AcademicHomeScreen extends StatelessWidget {
         HomeTab(
           label: 'Talepler',
           icon: Icons.pending_actions_outlined,
-          body: PlaceholderTab(
-            title: 'Onay Bekleyen Randevular',
-            icon: Icons.pending_actions_outlined,
-          ),
+          body: PendingRequestsTab(),
         ),
         HomeTab(
           label: 'Zaman Dilimleri',

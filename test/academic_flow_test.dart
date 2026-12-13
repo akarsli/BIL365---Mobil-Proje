@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ofis_saati/models/appointment.dart';
 import 'package:ofis_saati/models/time_slot.dart';
 import 'package:ofis_saati/models/user.dart';
 import 'package:ofis_saati/screens/academic/academic_home_screen.dart';
@@ -65,6 +66,21 @@ void main() {
     return slot!;
   }
 
+  /// Yeni bir öğrenci açar ve dilime onun adına randevu alır.
+  Future<Appointment> bookSlot(
+      WidgetTester tester, TimeSlot slot, String name, String topic) async {
+    final appointment = await tester.runAsync(() async {
+      final student = await auth.register(
+          fullName: name,
+          email: 's${slot.id}@uni.edu.tr',
+          password: 'sifre123',
+          role: UserRole.student);
+      return appointments.book(
+          currentUser: student, slotId: slot.id!, topic: topic);
+    });
+    return appointment!;
+  }
+
   Future<void> openPanel(WidgetTester tester) async {
     await tester.pumpWidget(MultiProvider(
       providers: [
@@ -120,6 +136,46 @@ void main() {
       await tap(tester, find.byKey(const Key('slot_date')));
 
       expect(find.text('Tarih seçin'), findsOneWidget);
+    });
+  });
+
+  group('Talepler sekmesi', () {
+    testWidgets('talep konusuyla listelenir ve onaylanır', (tester) async {
+      await signIn(tester);
+      final slot = await addSlot(tester, tomorrowAt(10));
+      final appt =
+          await bookSlot(tester, slot, 'Ali Öğrenci', 'Bitirme projesi');
+      await openPanel(tester);
+      await tap(tester, find.text('Talepler'));
+
+      expect(find.text('Ali Öğrenci'), findsOneWidget);
+      expect(find.text('Bitirme projesi'), findsOneWidget);
+
+      await tap(tester, find.byKey(Key('approve_${appt.id}')));
+
+      expect(find.text('Onay bekleyen randevu talebi yok.'), findsOneWidget);
+      final day = await tester.runAsync(() => appointments
+          .getAcademicAppointmentsForDay(session.currentUser, slot.startTime));
+      expect(day!.single.status, AppointmentStatus.approved);
+    });
+
+    testWidgets('reddedilince dilim tekrar boşa çıkar', (tester) async {
+      await signIn(tester);
+      final slot = await addSlot(tester, tomorrowAt(10));
+      final appt = await bookSlot(tester, slot, 'Ali Öğrenci', 'Ödev');
+      await openPanel(tester);
+      await tap(tester, find.text('Talepler'));
+
+      await tap(tester, find.byKey(Key('reject_${appt.id}')));
+      await tap(tester, find.byKey(const Key('confirm_reject')));
+
+      expect(find.text('Onay bekleyen randevu talebi yok.'), findsOneWidget);
+      final free = await tester.runAsync(() =>
+          slots.getAvailableSlots(currentUser: session.currentUser));
+      expect(free!.map((s) => s.id), [slot.id]);
+
+      await tap(tester, find.text('Zaman Dilimleri'));
+      expect(find.text('Boş'), findsOneWidget);
     });
   });
 }
