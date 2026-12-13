@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 import '../../widgets/role_home_scaffold.dart';
+import 'time_slots_tab.dart';
 
 /// Akademisyen paneli. Sekmelerin içerikleri ilgili ekip üyeleri tarafından
 /// doldurulacak (TimeSlotService.createSlot/deleteSlot/getMySlots,
@@ -34,10 +35,7 @@ class AcademicHomeScreen extends StatelessWidget {
         HomeTab(
           label: 'Zaman Dilimleri',
           icon: Icons.schedule_outlined,
-          body: PlaceholderTab(
-            title: 'Ofis Saati Zaman Dilimlerim',
-            icon: Icons.schedule_outlined,
-          ),
+          body: TimeSlotsTab(),
         ),
       ],
     );

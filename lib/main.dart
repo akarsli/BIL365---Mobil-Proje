@@ -15,10 +15,17 @@ Future<void> main() async {
 }
 
 class OfisSaatiApp extends StatelessWidget {
-  const OfisSaatiApp({super.key, this.authProvider});
+  const OfisSaatiApp({
+    super.key,
+    this.authProvider,
+    this.timeSlotService,
+    this.appointmentService,
+  });
 
-  /// Testlerde sahte sağlayıcı verebilmek için.
+  /// Testlerde sahte sağlayıcı / test veritabanlı servis verebilmek için.
   final AuthProvider? authProvider;
+  final TimeSlotService? timeSlotService;
+  final AppointmentService? appointmentService;
 
   @override
   Widget build(BuildContext context) {
@@ -27,8 +34,10 @@ class OfisSaatiApp extends StatelessWidget {
         ChangeNotifierProvider<AuthProvider>(
           create: (_) => (authProvider ?? AuthProvider())..init(),
         ),
-        Provider<TimeSlotService>(create: (_) => TimeSlotService()),
-        Provider<AppointmentService>(create: (_) => AppointmentService()),
+        Provider<TimeSlotService>(
+            create: (_) => timeSlotService ?? TimeSlotService()),
+        Provider<AppointmentService>(
+            create: (_) => appointmentService ?? AppointmentService()),
       ],
       child: MaterialApp(
         title: 'OfisSaati',
