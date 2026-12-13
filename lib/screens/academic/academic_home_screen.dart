@@ -4,11 +4,16 @@ import '../../theme/app_colors.dart';
 import '../../widgets/role_home_scaffold.dart';
 import 'pending_requests_tab.dart';
 import 'time_slots_tab.dart';
+import 'today_tab.dart';
 
-/// Akademisyen paneli. Sekmelerin içerikleri ilgili ekip üyeleri tarafından
-/// doldurulacak (TimeSlotService.createSlot/deleteSlot/getMySlots,
-/// AppointmentService.getPendingForAcademic/approve/reject,
-/// AppointmentService.getAcademicAppointmentsForDay).
+/// Akademisyen paneli.
+///
+/// - Bugün: seçilen günün onaylı randevuları (Özellik 7)
+/// - Talepler: onay bekleyen randevular, onayla / reddet (Özellik 5)
+/// - Zaman Dilimleri: ofis saati ekleme, listeleme, silme (Özellik 2)
+///
+/// Sekme değiştirildiğinde içerik yeniden oluşturulur, böylece yapılan
+/// değişiklik diğer sekmede hemen görünür.
 class AcademicHomeScreen extends StatelessWidget {
   const AcademicHomeScreen({super.key});
 
@@ -20,10 +25,7 @@ class AcademicHomeScreen extends StatelessWidget {
         HomeTab(
           label: 'Bugün',
           icon: Icons.today_outlined,
-          body: PlaceholderTab(
-            title: 'Günlük Randevu Listesi',
-            icon: Icons.today_outlined,
-          ),
+          body: TodayTab(),
         ),
         HomeTab(
           label: 'Talepler',

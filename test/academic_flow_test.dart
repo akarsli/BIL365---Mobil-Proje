@@ -178,4 +178,35 @@ void main() {
       expect(find.text('Boş'), findsOneWidget);
     });
   });
+
+  group('Bugün sekmesi', () {
+    testWidgets('yalnızca onaylı randevular, saat sırasıyla', (tester) async {
+      await signIn(tester);
+      final late = await addSlot(tester, tomorrowAt(14));
+      final early = await addSlot(tester, tomorrowAt(9));
+      final waiting = await addSlot(tester, tomorrowAt(11));
+      final lateAppt = await bookSlot(tester, late, 'Geç Gelen', 'Sınav');
+      final earlyAppt = await bookSlot(tester, early, 'Erken Gelen', 'Ödev');
+      await bookSlot(tester, waiting, 'Bekleyen Öğrenci', 'Staj');
+      await tester.runAsync(() async {
+        for (final appt in [lateAppt, earlyAppt]) {
+          await appointments.approve(
+              currentUser: session.currentUser, appointmentId: appt.id!);
+        }
+      });
+      await openPanel(tester);
+
+      // Randevular yarın; bugünün ajandası boş.
+      expect(find.text('Bu gün için onaylanmış randevu yok.'), findsOneWidget);
+
+      await tap(tester, find.byKey(const Key('next_day')));
+
+      expect(find.text('Bekleyen Öğrenci'), findsNothing);
+      expect(tester.getTopLeft(find.text('Erken Gelen')).dy,
+          lessThan(tester.getTopLeft(find.text('Geç Gelen')).dy));
+
+      await tap(tester, find.byKey(const Key('previous_day')));
+      expect(find.text('Erken Gelen'), findsNothing);
+    });
+  });
 }
