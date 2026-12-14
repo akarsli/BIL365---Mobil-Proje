@@ -1,7 +1,55 @@
 # OfisSaati
 
 Öğrencilerin öğretim üyelerinin ofis saatlerinden randevu almasını sağlayan
-Flutter + SQLite mobil uygulaması.
+Flutter + SQLite mobil uygulaması. BIL365 Mobil Programlama dersi final projesidir.
+
+📄 **Proje raporu:** [docs/OfisSaati_Final_Raporu.pdf](docs/OfisSaati_Final_Raporu.pdf)
+
+## Uygulama ne yapıyor?
+
+Öğrenciler, öğretim üyesinin hangi saatte müsait olduğunu bilmeden kapıda beklemek
+zorunda kalmasın diye geliştirildi. Öğretim üyesi ofis saati dilimlerini yayınlar,
+öğrenci boş bir dilimi seçip görüşme konusunu yazarak talep gönderir, öğretim üyesi
+talebi onaylar ya da reddeder. Uygulamada iki rol var; kullanıcı kayıt olurken rolünü
+seçer ve giriş yaptığında kendi paneline yönlendirilir.
+
+**Öğrenci**
+- Öğretim üyelerini ad veya bölüme göre arar, her birinin boş dilim sayısını görür.
+- Bir öğretim üyesinin gelecekteki boş dilimlerini gün gün listeler.
+- Görüşme konusunu yazarak randevu talebi gönderir.
+- **Randevularım** ekranında randevularını durumlarına göre (Onay Bekliyor, Onaylandı,
+  Reddedildi, İptal Edildi) süzer, başlamamış randevusunu iptal eder.
+
+**Öğretim Üyesi**
+- Tarih, başlangıç/bitiş saati ve konumla ofis saati dilimi ekler, randevu almamış
+  dilimleri siler.
+- Bekleyen talepleri öğrenci adı ve görüşme konusuyla görür, onaylar ya da reddeder.
+- **Bugün** sekmesinde seçtiği günün onaylanmış randevularını saat sırasıyla görür.
+
+Aynı dilime aynı anda yalnızca bir aktif randevu alınabilir. Reddedilen ya da iptal
+edilen randevunun dilimi yeniden boşa çıkar.
+
+| Giriş | Öğretim üyeleri | Randevu talebi | Randevularım |
+|---|---|---|---|
+| <img src="docs/ekranlar/01_giris.jpg" width="180"> | <img src="docs/ekranlar/03_ogr_hocalar.jpg" width="180"> | <img src="docs/ekranlar/05_ogr_randevu_formu.jpg" width="180"> | <img src="docs/ekranlar/06_ogr_randevularim.jpg" width="180"> |
+
+| Bugün | Talepler | Zaman dilimleri | Dilim ekleme |
+|---|---|---|---|
+| <img src="docs/ekranlar/07_hoca_bugun.jpg" width="180"> | <img src="docs/ekranlar/08_hoca_talepler.jpg" width="180"> | <img src="docs/ekranlar/09_hoca_dilimler.jpg" width="180"> | <img src="docs/ekranlar/10_hoca_dilim_ekle.jpg" width="180"> |
+
+## Kullanılan teknolojiler
+
+Flutter / Dart, SQLite (`sqflite`), Provider, `crypto` (şifre özetleme),
+`shared_preferences` (oturum), `intl` ve `flutter_localizations` (Türkçe tarih/saat),
+Material Design 3, GitHub Actions (her push'ta analiz ve testler).
+
+## Ekip
+
+| Üye | Sorumluluk |
+|---|---|
+| Abdulkadir Karslı | Proje lideri: mimari, veritabanı, kimlik doğrulama, rol yönlendirme, güvenlik, tema |
+| Zeynep Özge Temel | Öğrenci modülü, GitHub Actions test iş akışı |
+| Mustafa Emin Çebi | Öğretim üyesi modülü |
 
 ## Demo hesaplar
 
@@ -97,11 +145,6 @@ try {
 | `TimeSlotService.getAvailableSlots` | Giriş yapmış herkes |
 | `AppointmentService.book / cancel / getMyAppointments` | Öğrenci |
 | `AppointmentService.approve / reject / getPendingForAcademic / getAcademicAppointmentsForDay` | Öğretim Üyesi |
-
-Panellerdeki geçici sekmeler (`PlaceholderTab`)
-`screens/student/student_home_screen.dart` ve
-`screens/academic/academic_home_screen.dart` içinde gerçek ekranlarla
-değiştirilmelidir.
 
 ## Güvenlik
 
