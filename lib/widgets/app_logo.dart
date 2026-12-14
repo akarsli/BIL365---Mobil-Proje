@@ -13,7 +13,7 @@ class AppLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const ClockMark(size: 96),
+        const ClockMark(size: 96, live: true),
         const SizedBox(height: 16),
         const Text('OfisSaati', style: AppTextStyles.headline),
         const SizedBox(height: 4),
