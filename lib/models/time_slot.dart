@@ -9,6 +9,7 @@ class TimeSlot {
     required this.createdAt,
     this.academicName,
     this.isBooked = false,
+    this.hasHistory = false,
   });
 
   final int? id;
@@ -22,6 +23,10 @@ class TimeSlot {
   final String? academicName;
   final bool isBooked;
 
+  /// Durumu ne olursa olsun (reddedilmiş/iptal dahil) bu dilime bağlı
+  /// randevu kaydı var mı? Varsa dilim silinemez.
+  final bool hasHistory;
+
   Duration get duration => endTime.difference(startTime);
   bool get isPast => endTime.isBefore(DateTime.now());
 
@@ -34,6 +39,7 @@ class TimeSlot {
         createdAt: DateTime.parse(map['created_at'] as String),
         academicName: map['academic_name'] as String?,
         isBooked: (map['is_booked'] as int? ?? 0) == 1,
+        hasHistory: (map['has_history'] as int? ?? 0) == 1,
       );
 
   Map<String, Object?> toMap() => {

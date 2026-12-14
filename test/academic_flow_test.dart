@@ -176,6 +176,9 @@ void main() {
 
       await tap(tester, find.text('Zaman Dilimleri'));
       expect(find.text('Boş'), findsOneWidget);
+      // Öğrencinin geçmişi korunsun diye silme düğmesi çıkmaz.
+      expect(find.byTooltip('Sil'), findsNothing);
+      expect(find.textContaining('randevu geçmişi var'), findsOneWidget);
     });
   });
 

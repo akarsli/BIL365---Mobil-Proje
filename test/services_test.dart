@@ -178,17 +178,26 @@ void main() {
       expect(await appointments.getMyAppointments(s), hasLength(1));
     });
 
-    test('reddedilen randevudan sonra dilim tekrar silinebilir', () async {
+    test('reddedilmiş veya iptal edilmiş randevusu olan dilim silinemez',
+        () async {
       final a = await academic();
       final s = await student();
       final slot = await slots.createSlot(currentUser: a, start: start, end: end);
-      final appt = await appointments.book(
+
+      final rejected = await appointments.book(
           currentUser: s, slotId: slot.id!, topic: 'Ödev');
-      await appointments.reject(currentUser: a, appointmentId: appt.id!);
+      await appointments.reject(currentUser: a, appointmentId: rejected.id!);
+      await expectLater(slots.deleteSlot(currentUser: a, slotId: slot.id!),
+          throwsA(isA<ValidationException>()));
 
-      await slots.deleteSlot(currentUser: a, slotId: slot.id!);
+      final cancelled = await appointments.book(
+          currentUser: s, slotId: slot.id!, topic: 'Sınav');
+      await appointments.cancel(currentUser: s, appointmentId: cancelled.id!);
+      await expectLater(slots.deleteSlot(currentUser: a, slotId: slot.id!),
+          throwsA(isA<ValidationException>()));
 
-      expect(await slots.getMySlots(a), isEmpty);
+      expect(await appointments.getMyAppointments(s), hasLength(2));
+      expect((await slots.getMySlots(a)).single.hasHistory, isTrue);
     });
   });
 }

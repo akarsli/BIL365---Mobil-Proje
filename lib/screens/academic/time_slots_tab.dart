@@ -14,7 +14,7 @@ import 'confirm_dialog.dart';
 import 'list_loader.dart';
 
 /// Özellik 2: Öğretim üyesinin ofis saati dilimlerini ekleme, listeleme ve
-/// randevu alınmamış olanları silme ekranı.
+/// hiç randevu talebi almamış olanları silme ekranı.
 class TimeSlotsTab extends StatefulWidget {
   const TimeSlotsTab({super.key});
 
@@ -99,13 +99,15 @@ class _TimeSlotsTabState extends State<TimeSlotsTab>
             '${DateFormatter.time(slot.startTime)} - '
                 '${DateFormatter.time(slot.endTime)}',
             if (slot.location != null) slot.location!,
+            // Çöp kutusunun neden olmadığı anlaşılsın.
+            if (slot.hasHistory && !slot.isBooked) 'randevu geçmişi var',
           ].join(' · '),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             _SlotBadge(slot: slot),
-            if (!slot.isBooked)
+            if (!slot.hasHistory)
               IconButton(
                 key: Key('delete_slot_${slot.id}'),
                 tooltip: 'Sil',
