@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ofis_saati/main.dart';
+import 'package:ofis_saati/services/appointment_service.dart';
 import 'package:ofis_saati/services/auth_provider.dart';
 import 'package:ofis_saati/services/auth_service.dart';
 import 'package:ofis_saati/services/database_service.dart';
 import 'package:ofis_saati/services/password_hasher.dart';
+import 'package:ofis_saati/services/time_slot_service.dart';
 
 import 'test_helpers.dart';
 
@@ -16,6 +18,8 @@ void main() {
 
   Future<void> pumpApp(WidgetTester tester) async {
     await tester.pumpWidget(OfisSaatiApp(
+      timeSlotService: TimeSlotService(database: db),
+      appointmentService: AppointmentService(database: db),
       authProvider: AuthProvider(
         authService: AuthService(
             database: db, hasher: const PasswordHasher(iterations: 10)),

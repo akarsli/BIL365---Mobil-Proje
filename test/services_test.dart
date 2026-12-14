@@ -155,4 +155,49 @@ void main() {
           throwsA(isA<ValidationException>()));
     });
   });
+
+  group('Zaman dilimi silme', () {
+    test('boş dilim silinebilir', () async {
+      final a = await academic();
+      final slot = await slots.createSlot(currentUser: a, start: start, end: end);
+
+      await slots.deleteSlot(currentUser: a, slotId: slot.id!);
+
+      expect(await slots.getMySlots(a), isEmpty);
+    });
+
+    test('randevu alınmış dilim silinemez, öğrencinin randevusu korunur',
+        () async {
+      final a = await academic();
+      final s = await student();
+      final slot = await slots.createSlot(currentUser: a, start: start, end: end);
+      await appointments.book(currentUser: s, slotId: slot.id!, topic: 'Ödev');
+
+      expect(slots.deleteSlot(currentUser: a, slotId: slot.id!),
+          throwsA(isA<ValidationException>()));
+      expect(await appointments.getMyAppointments(s), hasLength(1));
+    });
+
+    test('reddedilmiş veya iptal edilmiş randevusu olan dilim silinemez',
+        () async {
+      final a = await academic();
+      final s = await student();
+      final slot = await slots.createSlot(currentUser: a, start: start, end: end);
+
+      final rejected = await appointments.book(
+          currentUser: s, slotId: slot.id!, topic: 'Ödev');
+      await appointments.reject(currentUser: a, appointmentId: rejected.id!);
+      await expectLater(slots.deleteSlot(currentUser: a, slotId: slot.id!),
+          throwsA(isA<ValidationException>()));
+
+      final cancelled = await appointments.book(
+          currentUser: s, slotId: slot.id!, topic: 'Sınav');
+      await appointments.cancel(currentUser: s, appointmentId: cancelled.id!);
+      await expectLater(slots.deleteSlot(currentUser: a, slotId: slot.id!),
+          throwsA(isA<ValidationException>()));
+
+      expect(await appointments.getMyAppointments(s), hasLength(2));
+      expect((await slots.getMySlots(a)).single.hasHistory, isTrue);
+    });
+  });
 }
