@@ -63,17 +63,19 @@ mixin ListLoader<W extends StatefulWidget, T> on State<W> {
     if (isLoading) return const LoadingIndicator();
 
     if (loadError != null) {
-      return Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          EmptyState(message: loadError!, icon: Icons.error_outline),
-          TextButton(onPressed: restart, child: const Text('Tekrar dene')),
-        ],
+      return _refreshable(
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            EmptyState(message: loadError!, icon: Icons.error_outline),
+            TextButton(onPressed: restart, child: const Text('Tekrar dene')),
+          ],
+        ),
       );
     }
 
     if (items.isEmpty) {
-      return EmptyState(message: emptyMessage, icon: emptyIcon);
+      return _refreshable(EmptyState(message: emptyMessage, icon: emptyIcon));
     }
 
     return RefreshIndicator(
@@ -83,6 +85,23 @@ mixin ListLoader<W extends StatefulWidget, T> on State<W> {
         padding: padding,
         itemCount: items.length,
         itemBuilder: (_, i) => itemBuilder(items[i]),
+      ),
+    );
+  }
+
+  /// Boş liste ve hata durumunda da aşağı çekip yenilemeyi mümkün kılar:
+  /// içerik ekran yüksekliğinde, kaydırılabilir bir alana yerleştirilir.
+  Widget _refreshable(Widget child) {
+    return RefreshIndicator(
+      onRefresh: reload,
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(child: child),
+          ),
+        ),
       ),
     );
   }
